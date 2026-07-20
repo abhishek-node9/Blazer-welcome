@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blazer Welcome — Post-Orientation Companion (Concept)</title>
+<meta name="description" content="A concept post-orientation companion for new students: a dependency-aware checklist paired with an interactive 3D campus map. Portfolio demo by Abhishek Chaudhari.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green-950:#0E2B20;
+  --green-800:#17513C;
+  --green-600:#1E6B52;
+  --green-100:#E4EEE7;
+  --gold:#FFB71B;
+  --gold-deep:#D99A0B;
+  --paper:#FAF8F1;
+  --card:#FFFFFF;
+  --ink:#182720;
+  --ink-soft:#4B5D53;
+  --line:#DFE6DE;
+  --warn:#B3541E;
+  --warn-bg:#FCEFE6;
+  --ok:#1E6B52;
+  --radius:14px;
+  --shadow:0 2px 10px rgba(14,43,32,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"Public Sans",system-ui,-apple-system,sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.55;
+}
+h1,h2,h3{font-family:"Zilla Slab","Georgia",serif;line-height:1.15}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+/* ---------- Header ---------- */
+header{
+  background:linear-gradient(160deg,var(--green-950) 0%,var(--green-800) 78%);
+  color:#F3F7F1;
+  padding:34px 24px 30px;
+  position:relative;
+  overflow:hidden;
+}
+header::after{ /* gold seam */
+  content:"";position:absolute;left:0;right:0;bottom:0;height:6px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 26px,var(--gold-deep) 26px 30px);
+}
+.head-inner{max-width:1200px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:10px;
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--gold)}
+header h1{font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:700}
+header p.sub{max-width:52ch;color:#CBDCCF;margin-top:8px;font-size:.95rem}
+.concept-badge{
+  font-size:.72rem;font-weight:600;letter-spacing:.06em;
+  background:rgba(255,183,27,.14);border:1px solid rgba(255,183,27,.55);
+  color:var(--gold);padding:7px 12px;border-radius:999px;white-space:nowrap;
+}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:1200px;margin:0 auto;padding:26px 24px 60px;display:grid;grid-template-columns:minmax(340px,5fr) minmax(380px,6fr);gap:26px;align-items:start}
+@media(max-width:920px){.wrap{grid-template-columns:1fr}}
+
+/* ---------- Progress ---------- */
+.progress-card{
+  grid-column:1/-1;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px 22px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;
+}
+.ring{position:relative;width:74px;height:74px;flex:none}
+.ring svg{transform:rotate(-90deg)}
+.ring .track{stroke:var(--green-100)}
+.ring .fill{stroke:var(--green-600);stroke-linecap:round;transition:stroke-dashoffset .5s ease}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:.95rem;color:var(--green-800)}
+.progress-copy h2{font-size:1.15rem;color:var(--green-950)}
+.progress-copy p{font-size:.86rem;color:var(--ink-soft);max-width:60ch}
+.badge-done{
+  margin-left:auto;font-family:"Zilla Slab",serif;font-weight:700;color:var(--green-800);
+  border:2px dashed var(--gold-deep);border-radius:10px;padding:8px 14px;font-size:.9rem;display:none;
+}
+.badge-done.show{display:block;animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+
+/* ---------- Checklist ---------- */
+.checklist h2.col-title,.map-col h2.col-title{
+  font-size:1.3rem;color:var(--green-950);margin-bottom:4px;
+}
+.col-sub{font-size:.84rem;color:var(--ink-soft);margin-bottom:16px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.cat-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;background:var(--green-100);
+}
+.cat-head h3{font-size:1rem;color:var(--green-950)}
+.cat-count{font-size:.75rem;font-weight:700;color:var(--green-800);background:#fff;border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+.item{border-top:1px solid var(--line);padding:12px 16px}
+.item-row{display:flex;gap:12px;align-items:flex-start}
+.chk{
+  flex:none;width:24px;height:24px;margin-top:1px;border-radius:7px;
+  border:2px solid var(--green-600);background:#fff;display:grid;place-items:center;
+  transition:background .15s,border-color .15s;
+}
+.chk svg{opacity:0;transform:scale(.6);transition:all .18s}
+.item.done .chk{background:var(--green-600)}
+.item.done .chk svg{opacity:1;transform:scale(1)}
+.item.done .item-title{color:var(--ink-soft);text-decoration:line-through;text-decoration-color:var(--green-600);text-decoration-thickness:2px}
+.item-body{flex:1;min-width:0}
+.item-title{font-weight:600;font-size:.94rem}
+.item-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.dep-tag{
+  font-size:.7rem;font-weight:600;color:var(--ink-soft);
+  background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 9px;
+}
+.dep-tag.met{color:var(--green-800);border-color:var(--green-600)}
+.map-btn{
+  font-size:.72rem;font-weight:700;letter-spacing:.03em;color:var(--green-800);
+  background:none;border:1px solid var(--green-600);border-radius:999px;padding:3px 11px;
+  display:inline-flex;align-items:center;gap:5px;transition:background .15s,color .15s;
+}
+.map-btn:hover{background:var(--green-600);color:#fff}
+.crosscheck{
+  display:none;margin-top:9px;font-size:.8rem;color:var(--warn);
+  background:var(--warn-bg);border:1px solid #EBCDB6;border-left:4px solid var(--warn);
+  border-radius:8px;padding:8px 11px;
+}
+.crosscheck.show{display:block;animation:shake .35s ease}
+.crosscheck button{
+  background:none;border:none;color:var(--warn);font-weight:700;text-decoration:underline;font-size:.8rem;padding:0;
+}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.item.flash{animation:flashbg 1.4s ease}
+@keyframes flashbg{0%{background:#FFF4D6}100%{background:transparent}}
+
+/* ---------- Student ID card ---------- */
+.id-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;
+}
+.id-top{
+  background:linear-gradient(120deg,var(--green-950),var(--green-800));
+  color:#F3F7F1;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;
+  border-bottom:4px solid var(--gold);
+}
+.id-top .brand{font-family:"Zilla Slab",serif;font-weight:700;font-size:.95rem;letter-spacing:.02em}
+.id-top .kind{font-size:.62rem;font-weight:700;letter-spacing:.16em;color:var(--gold)}
+.id-body{display:flex;gap:14px;padding:14px 16px}
+.id-photo{
+  flex:none;width:92px;height:110px;border-radius:10px;overflow:hidden;
+  background:linear-gradient(160deg,var(--gold),var(--gold-deep));
+  display:grid;place-items:center;border:2px solid var(--green-800);
+}
+.id-photo img{width:100%;height:100%;object-fit:cover}
+.lock-text{font-size:.56rem;font-weight:700;color:#fff;text-align:center;line-height:1.3;padding:0 5px;letter-spacing:.02em}
+/* locked / unlocked states */
+.id-card.locked .id-photo{filter:grayscale(.85) brightness(.92)}
+.lock-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  background:rgba(14,43,32,.45);transition:opacity .5s ease;
+}
+.lock-overlay svg{width:24px;height:24px;flex:none}
+.id-card.unlocked .lock-overlay{opacity:0;pointer-events:none}
+.id-card.unlocked .id-photo{filter:none;animation:unlockGlow 1.2s ease}
+.id-card.unlocked{box-shadow:0 0 0 3px var(--gold),0 6px 22px rgba(217,154,11,.35)}
+@keyframes unlockGlow{0%{filter:grayscale(.85) brightness(.9)}55%{filter:none brightness(1.35)}100%{filter:none}}
+.id-photo{position:relative}
+.id-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.id-field label{display:block;font-size:.6rem;font-weight:700;letter-spacing:.14em;color:var(--ink-soft);text-transform:uppercase}
+.id-field input{
+  width:100%;border:none;border-bottom:2px solid var(--line);background:transparent;
+  font-family:"Zilla Slab",serif;font-weight:700;font-size:1.05rem;color:var(--green-950);
+  padding:2px 0 3px;border-radius:0;
+}
+.id-field input:focus{outline:none;border-bottom-color:var(--gold-deep)}
+.id-field input::placeholder{color:#B9C4BB;font-weight:600}
+.id-row{display:flex;gap:14px}
+.id-row .id-field{flex:1}
+.id-status{
+  font-size:.68rem;font-weight:700;letter-spacing:.08em;color:var(--warn);
+  background:var(--warn-bg);border-radius:6px;padding:4px 9px;display:inline-block;
+}
+.id-status.ready{color:var(--green-800);background:var(--green-100)}
+.id-bottom{border-top:1px dashed var(--line);padding:10px 16px 14px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.barcode{
+  flex:1;min-width:110px;height:30px;border-radius:4px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 10px);
+  opacity:.85;
+}
+.last-scan{width:100%;font-size:.7rem;color:var(--ink-soft);min-height:1em}
+.last-scan.warn{color:var(--warn)}
+.last-scan.ok{color:var(--green-800)}
+.submit-btn{
+  border:none;border-radius:999px;padding:9px 18px;font-weight:700;font-size:.82rem;
+  background:var(--green-600);color:#fff;transition:background .15s,opacity .15s;
+}
+.submit-btn:hover:not(:disabled){background:var(--green-800)}
+.submit-btn:disabled{opacity:.45;cursor:not-allowed}
+.submit-btn.pulse:not(:disabled){animation:pulseBtn 1.1s ease-in-out 4}
+@keyframes pulseBtn{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,183,27,.7)}50%{transform:scale(1.07);box-shadow:0 0 0 10px rgba(255,183,27,0)}}
+.balloon{
+  position:fixed;bottom:-140px;width:44px;height:56px;z-index:999;pointer-events:none;
+  border-radius:50% 50% 47% 47%;
+  animation:floatUp 5s ease-in forwards;
+}
+.balloon::before{ /* knot */
+  content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+  border-left:5px solid transparent;border-right:5px solid transparent;
+  border-top:7px solid inherit;border-top-color:inherit;filter:brightness(.85);
+}
+.balloon::after{ /* string */
+  content:"";position:absolute;left:50%;bottom:-46px;width:1.5px;height:42px;
+  background:rgba(24,39,32,.4);
+}
+@keyframes floatUp{
+  0%{transform:translateY(0) translateX(0) rotate(-2deg)}
+  25%{transform:translateY(-28vh) translateX(14px) rotate(3deg)}
+  50%{transform:translateY(-56vh) translateX(-12px) rotate(-3deg)}
+  75%{transform:translateY(-84vh) translateX(10px) rotate(2deg)}
+  100%{transform:translateY(-118vh) translateX(-6px) rotate(0deg);opacity:.9}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+
+/* ---------- Map column ---------- */
+.map-col{position:sticky;top:18px}
+@media(max-width:920px){.map-col{position:static}}
+.map-shell{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+#map3d{width:100%;height:430px;display:block;background:linear-gradient(#CFE4D6,#E9F1E6);touch-action:none;cursor:grab}
+#map3d:active{cursor:grabbing}
+.map-tools{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.map-tools .hint{font-size:.74rem;color:var(--ink-soft);margin-right:auto}
+.tool{
+  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--paper);
+  font-size:1rem;font-weight:700;color:var(--green-800);display:grid;place-items:center;
+}
+.tool:hover{background:var(--green-100)}
+.tool.wide{width:auto;padding:0 12px;font-size:.75rem;letter-spacing:.04em}
+.bldg-info{
+  border-top:1px solid var(--line);padding:14px 16px;min-height:86px;
+}
+.bldg-info .name{font-family:"Zilla Slab",serif;font-weight:700;color:var(--green-950);font-size:1.05rem}
+.bldg-info .desc{font-size:.84rem;color:var(--ink-soft);margin-top:3px}
+.bldg-info .tasks{font-size:.76rem;margin-top:7px;color:var(--green-800);font-weight:600}
+.bldg-info .empty{font-size:.84rem;color:var(--ink-soft);font-style:italic}
+
+/* ---------- Survey modal ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(14,43,32,.55);z-index:1000;
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-backdrop.open{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--card);border-radius:18px;max-width:440px;width:100%;
+  box-shadow:0 18px 50px rgba(14,43,32,.35);overflow:hidden;
+  animation:slideUp .3s ease;
+}
+@keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{
+  background:linear-gradient(120deg,var(--green-950),var(--green-800));
+  color:#F3F7F1;padding:16px 20px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+  border-bottom:4px solid var(--gold);
+}
+.modal-head h3{font-size:1.15rem}
+.modal-head p{font-size:.78rem;color:#CBDCCF;margin-top:2px}
+.modal-close{background:none;border:none;color:#F3F7F1;font-size:1.3rem;line-height:1;padding:2px 6px;border-radius:6px}
+.modal-close:hover{background:rgba(255,255,255,.14)}
+.modal-body{padding:18px 20px 22px}
+.m-field{margin-bottom:14px}
+.m-field label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+.m-field input,.m-field textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;
+  font-family:inherit;font-size:.9rem;color:var(--ink);background:var(--paper);resize:vertical;
+}
+.m-field input:focus,.m-field textarea:focus{outline:none;border-color:var(--green-600)}
+.stars{display:flex;gap:4px}
+.star{background:none;border:none;font-size:1.9rem;line-height:1;color:#D8DED6;padding:2px;transition:transform .12s,color .12s}
+.star.lit{color:var(--gold)}
+.star:hover{transform:scale(1.18)}
+.send-btn{
+  width:100%;border:none;border-radius:999px;padding:12px;font-weight:700;font-size:.95rem;
+  background:var(--green-600);color:#fff;margin-top:4px;
+}
+.send-btn:hover{background:var(--green-800)}
+/* thank-you view */
+.thanks{display:none;text-align:center;padding:6px 4px}
+.thanks .big{font-size:2.6rem}
+.check-pop{display:inline-block;animation:checkPop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes checkPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.thanks h4{font-family:"Zilla Slab",serif;font-size:1.3rem;color:var(--green-950);margin:6px 0 4px}
+.thanks p{font-size:.86rem;color:var(--ink-soft);margin-bottom:16px}
+.social-btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  border-radius:999px;padding:11px;font-weight:700;font-size:.88rem;text-decoration:none;
+  margin-bottom:10px;transition:filter .15s;
+}
+.social-btn:hover{filter:brightness(1.1)}
+.social-btn.fb{background:#1877F2;color:#fff}
+.social-btn.ig{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF);color:#fff}
+
+/* ---------- Footer ---------- */
+footer{
+  border-top:6px solid var(--green-950);background:#fff;padding:26px 24px;margin-top:10px;
+}
+.foot-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--ink-soft)}
+.foot-inner strong{color:var(--green-950)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div>
+      <span class="eyebrow">Post-Orientation Companion</span>
+      <h1>Orientation's over. Here's everything that comes next at UAB.</h1>
+      <p class="sub">One page that cross-checks your setup tasks in the right order — and shows you exactly where on campus to go for each one.</p>
+    </div>
+    <span class="concept-badge">Portfolio concept by Abhishek Chaudhari — not an official UAB product</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Progress -->
+  <section class="progress-card" aria-label="Overall progress">
+    <div class="ring" aria-hidden="true">
+      <svg width="74" height="74" viewBox="0 0 74 74">
+        <circle class="track" cx="37" cy="37" r="31" fill="none" stroke-width="8"/>
+        <circle class="fill" id="ringFill" cx="37" cy="37" r="31" fill="none" stroke-width="8"
+                stroke-dasharray="194.8" stroke-dashoffset="194.8"/>
+      </svg>
+      <span class="pct" id="ringPct">0%</span>
+    </div>
+    <div class="progress-copy">
+      <h2>Your first-semester setup</h2>
+      <p>Each task is cross-checked against its prerequisites — the page won't let you get parking before your ID card exists, because campus won't either.</p>
+    </div>
+    <div class="badge-done" id="doneBadge">🎓 Card unlocked — enjoy your time at UAB!</div>
+  </section>
+
+  <!-- Checklist column -->
+  <section class="checklist" aria-label="Setup checklist">
+    <h2 class="col-title">The cross-checked list</h2>
+    <p class="col-sub">Locked order where order matters. Tap "Map it" to see where a task happens.</p>
+
+    <div class="id-card locked" id="idCard" aria-label="Your new-student ID card — locked until setup is complete">
+      <div class="id-top">
+        <span class="brand">Blazer Welcome</span>
+        <span class="kind" id="idKind">ID LOCKED</span>
+      </div>
+      <div class="id-body">
+        <div class="id-photo" aria-hidden="true">
+          <img src="data:image/jpeg;base64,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" alt="" draggable="false">
+          <div class="lock-overlay" id="lockOverlay">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="10" width="16" height="11" rx="2.5" fill="#FFB71B"/>
+              <path d="M7 10 V7 a5 5 0 0 1 10 0 v3" stroke="#FFB71B" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <circle cx="12" cy="15" r="1.8" fill="#0E2B20"/>
+              <rect x="11.2" y="15.5" width="1.6" height="3" rx="0.8" fill="#0E2B20"/>
+            </svg>
+            <span class="lock-text">Complete all steps to unlock the mascot</span>
+          </div>
+        </div>
+        <div class="id-fields">
+          <div class="id-field">
+            <label for="idName">Student name</label>
+            <input id="idName" type="text" placeholder="Write your name" maxlength="40" autocomplete="name">
+          </div>
+          <div class="id-field">
+            <label for="idDate">Orientation date</label>
+            <input id="idDate" type="date">
+          </div>
+          <span class="id-status" id="idStatus">UNLOCKS AT 17 / 17 · NOW 0 / 17</span>
+        </div>
+      </div>
+      <div class="id-bottom">
+        <div class="barcode" aria-hidden="true"></div>
+        <button class="submit-btn" id="submitBtn" disabled title="Finish all 17 tasks to submit">Submit checklist</button>
+        <div class="last-scan mono" id="lastScan" aria-live="polite">&gt; card issued — 17 tasks, 9 dependency rules loaded</div>
+      </div>
+    </div>
+
+    <div id="cats"></div>
+  </section>
+
+  <!-- Map column -->
+  <section class="map-col" aria-label="3D campus map">
+    <h2 class="col-title">Campus, in 3D</h2>
+    <p class="col-sub">The real UAB core campus — University Blvd, the Campus Green, Hill Student Center and 14 real landmarks. Drag to orbit, scroll to zoom, click buildings. <em>Simplified &amp; approximate, not to scale — official map: uab.edu/campusmap.</em></p>
+    <div class="map-shell">
+      <canvas id="map3d" aria-label="Interactive three-dimensional campus map. Buildings are listed in the panel below when selected."></canvas>
+      <div class="map-tools">
+        <span class="hint">Drag to orbit · click buildings</span>
+        <button class="tool" id="zoomIn" aria-label="Zoom in">+</button>
+        <button class="tool" id="zoomOut" aria-label="Zoom out">−</button>
+        <button class="tool wide" id="resetView">Reset view</button>
+      </div>
+      <div class="bldg-info" id="bldgInfo">
+        <p class="empty">No building selected yet — click any building, or press "Map it" on a task.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <span><strong>Blazer Welcome</strong> — a concept demo inspired by my year as an Orientation &amp; Digital Resources Assistant at UAB, where I collected student feedback on portal navigation and digital onboarding.</span>
+    <span>Designed &amp; built by <strong>Abhishek Chaudhari</strong> · React/Three.js/vanilla-JS · WCAG-minded</span>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="surveyBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="surveyTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="surveyTitle">One last thing! 🎈</h3>
+        <p>Tell us about your orientation before you go.</p>
+      </div>
+      <button class="modal-close" id="surveyClose" aria-label="Close survey">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="surveyForm">
+        <div class="m-field">
+          <label for="oaName">Your orientation assistant's name</label>
+          <input id="oaName" type="text" placeholder="Who showed you around?" maxlength="40">
+        </div>
+        <div class="m-field">
+          <label for="oaFeedback">How was your orientation?</label>
+          <textarea id="oaFeedback" rows="3" placeholder="The best part was..."></textarea>
+        </div>
+        <div class="m-field">
+          <label id="starsLabel">How many stars do they get?</label>
+          <div class="stars" role="radiogroup" aria-labelledby="starsLabel" id="stars">
+            <button class="star" data-v="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+            <button class="star" data-v="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+            <button class="star" data-v="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+            <button class="star" data-v="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+            <button class="star" data-v="5" role="radio" aria-checked="false" aria-label="5 stars">★</button>
+          </div>
+        </div>
+        <button class="send-btn" id="surveySend">Send checklist + feedback</button>
+      </div>
+      <div class="thanks" id="surveyThanks">
+        <div class="check-pop" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="58" height="58">
+            <circle cx="32" cy="32" r="30" fill="#1E6B52"/>
+            <path d="M18 33 L28 43 L47 22" stroke="#FFB71B" stroke-width="6.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4>Checklist submitted! 🎈</h4>
+        <p>You're officially ready for day one. Follow UAB so you never miss a Blazer moment — events, giveaways, game days, free food alerts and more:</p>
+        <a class="social-btn fb" href="https://www.facebook.com/UAB.edu" target="_blank" rel="noopener">👍 Like UAB on Facebook</a>
+        <a class="social-btn ig" href="https://www.instagram.com/uab.edu" target="_blank" rel="noopener">📸 Follow @uab.edu on Instagram</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =========================================================
+   DATA — buildings & tasks (fictional layout, UAB-inspired)
+   ========================================================= */
+/* Real UAB buildings — positions approximate the true street grid:
+   x grows eastward (8th St → 20th St S), z grows southward (6th Ave → 10th Ave S) */
+const BUILDINGS = [
+  {id:"hill",    name:"Hill Student Center",      desc:"1400 University Blvd — your first-week HQ: One Stop Student Services, ONE Card office, TechConnect, dining.", x:-12, z:-22, w:46, d:30, h:22, color:0x2E7D5B},
+  {id:"sterne",  name:"Sterne Library",           desc:"917 13th St S — main campus library: study floors, printing, research help.", x:-112, z:2, w:42, d:34, h:20, color:0x2F6B50},
+  {id:"heritage",name:"Heritage Hall",            desc:"1401 University Blvd — classrooms and Arts & Sciences advising.", x:-52, z:-60, w:36, d:26, h:30, color:0x33685A},
+  {id:"campbell",name:"Campbell Hall",            desc:"1300 University Blvd — science classrooms and labs.", x:-100, z:-60, w:38, d:26, h:34, color:0x356F58},
+  {id:"rec",     name:"Campus Recreation Center", desc:"1501 University Blvd — gym, pool, climbing wall, intramurals. Included with enrollment.", x:48, z:-62, w:52, d:34, h:20, color:0x51906B},
+  {id:"unihall", name:"University Hall",          desc:"1402 10th Ave S — classrooms at the south end of the Campus Green.", x:-12, z:62, w:44, d:26, h:26, color:0x356F58},
+  {id:"blazer",  name:"Blazer Hall & Residence Area", desc:"16th St S — first-year dining hall and the residence-hall neighborhood.", x:58, z:28, w:34, d:28, h:36, color:0x2A6A4E},
+  {id:"bartow",  name:"Bartow Arena",             desc:"617 13th St S — home court for Blazers basketball and volleyball.", x:-95, z:-125, w:46, d:42, h:24, color:0x3B7A55},
+  {id:"hosp",    name:"UAB Hospital",             desc:"The medical campus rises east of 18th St — one of the largest hospitals in the U.S.", x:152, z:-118, w:72, d:52, h:62, color:0x33685A},
+  {id:"lister",  name:"Lister Hill Library",      desc:"1700 University Blvd — the health-sciences library on the medical campus.", x:118, z:-58, w:34, d:24, h:30, color:0x2F6B50},
+  {id:"health",  name:"Student Health & Wellness",desc:"Student Health Services, near 20th St S — immunization records, health forms, clinic visits.", x:196, z:14, w:30, d:24, h:16, color:0x468463},
+  {id:"adminb",  name:"Administration Building",  desc:"701 20th St S — university administration offices.", x:196, z:-72, w:34, d:26, h:40, color:0x2E6B55},
+  {id:"chevron", name:"Chevron Building — Parking & Transportation", desc:"608 8th St S — parking permits, transit passes, and the Blazer Express hub.", x:-218, z:-62, w:30, d:22, h:14, color:0x6B8F79},
+  {id:"police",  name:"UAB Police",               desc:"14th St S — campus police headquarters. Save the number: (205) 934-3535 for emergencies.", x:-55, z:108, w:26, d:20, h:12, color:0x557A63},
+  {id:"green",   name:"Campus Green",             desc:"The heart of campus — welcome week, the club fair, and everything in between happens here.", x:-12, z:20, w:56, d:56, h:2, color:0x6FAF79},
+];
+
+const CATEGORIES = [
+  {id:"acct", name:"Accounts & access"},
+  {id:"enrl", name:"Enrollment & records"},
+  {id:"money",name:"Money matters"},
+  {id:"camp", name:"Campus essentials"},
+  {id:"health",name:"Health & safety"},
+  {id:"conn", name:"Get connected"},
+];
+
+const TASKS = [
+  {id:"a1", cat:"acct", title:"Create your BlazerID", bldg:"hill", deps:[]},
+  {id:"a2", cat:"acct", title:"Activate your UAB email", bldg:"hill", deps:["a1"]},
+  {id:"a3", cat:"acct", title:"Log in to Canvas and open each course", bldg:"hill", deps:["a1"]},
+  {id:"a4", cat:"acct", title:"Enroll in B-ALERT emergency texts", bldg:null, deps:["a2"]},
+  {id:"e1", cat:"enrl", title:"Meet your academic advisor", bldg:"heritage", deps:[]},
+  {id:"e2", cat:"enrl", title:"Register for classes", bldg:"hill", deps:["e1"]},
+  {id:"e3", cat:"enrl", title:"Submit final transcripts", bldg:"hill", deps:[]},
+  {id:"m1", cat:"money", title:"Complete your financial aid file (FAFSA + documents)", bldg:"hill", deps:[]},
+  {id:"m2", cat:"money", title:"Set up direct deposit for refunds", bldg:null, deps:["a1"]},
+  {id:"m3", cat:"money", title:"Confirm payment plan or pay balance", bldg:"hill", deps:["e2"]},
+  {id:"c1", cat:"camp", title:"Get your ONE Card (student ID)", bldg:"hill", deps:["e2"]},
+  {id:"c2", cat:"camp", title:"Apply for a parking permit", bldg:"chevron", deps:["c1"]},
+  {id:"c3", cat:"camp", title:"Download the Blazer Express transit app", bldg:"chevron", deps:[]},
+  {id:"h1", cat:"health", title:"Submit health & immunization form", bldg:"health", deps:[]},
+  {id:"h2", cat:"health", title:"Save UAB Police in your phone", bldg:"police", deps:[]},
+  {id:"g1", cat:"conn", title:"Finish online orientation modules", bldg:null, deps:["a3"]},
+  {id:"g2", cat:"conn", title:"Attend welcome week & the club fair", bldg:"green", deps:[]},
+];
+
+const state = Object.fromEntries(TASKS.map(t=>[t.id,false]));
+const titleOf = id => TASKS.find(t=>t.id===id).title;
+
+/* =========================================================
+   CHECKLIST RENDER + CROSS-CHECK ENGINE
+   ========================================================= */
+const catsEl = document.getElementById("cats");
+const lastScan = document.getElementById("lastScan");
+
+function log(msg, cls){
+  lastScan.innerHTML = "&gt; " + msg;
+  lastScan.className = "last-scan mono" + (cls ? " " + cls : "");
+}
+
+let wasComplete = false;
+function celebrate(){
+  const card = document.getElementById("idCard");
+  card.scrollIntoView({behavior:"smooth", block:"center"});
+  const btn = document.getElementById("submitBtn");
+  btn.classList.add("pulse");
+  const colors = ["#FFB71B","#1E6B52","#FF8A3D","#8FD3A8","#D99A0B"];
+  for(let i=0;i<12;i++){
+    const b = document.createElement("div");
+    b.className = "balloon";
+    b.style.left = (4 + Math.random()*90) + "vw";
+    b.style.background = colors[i % colors.length];
+    b.style.animationDelay = (Math.random()*1.4) + "s";
+    b.style.animationDuration = (4.4 + Math.random()*2.5) + "s";
+    document.body.appendChild(b);
+    b.addEventListener("animationend", ()=>b.remove());
+  }
+}
+function updateCard(done){
+  const st = document.getElementById("idStatus");
+  const btn = document.getElementById("submitBtn");
+  const card = document.getElementById("idCard");
+  const kind = document.getElementById("idKind");
+  if(done === TASKS.length){
+    card.classList.remove("locked");
+    card.classList.add("unlocked");
+    kind.textContent = "OFFICIAL STUDENT ID";
+    st.textContent = "ENJOY YOUR TIME AT UAB! 🎉";
+    st.classList.add("ready");
+    btn.disabled = false;
+    btn.title = "Send your completed checklist";
+    if(!wasComplete){ wasComplete = true; celebrate(); }
+  } else {
+    wasComplete = false;
+    card.classList.add("locked");
+    card.classList.remove("unlocked");
+    kind.textContent = "ID LOCKED";
+    st.textContent = "UNLOCKS AT 17 / 17 · NOW " + done + " / 17";
+    st.classList.remove("ready");
+    btn.disabled = true;
+    btn.title = "Finish all 17 tasks to unlock and submit";
+  }
+}
+
+/* survey modal flow */
+const backdrop = document.getElementById("surveyBackdrop");
+let rating = 0;
+
+document.getElementById("submitBtn").addEventListener("click", ()=>{
+  document.getElementById("surveyForm").style.display = "";
+  document.getElementById("surveyThanks").style.display = "none";
+  backdrop.classList.add("open");
+  document.getElementById("oaName").focus();
+});
+function closeSurvey(){ backdrop.classList.remove("open"); }
+document.getElementById("surveyClose").addEventListener("click", closeSurvey);
+backdrop.addEventListener("click", e=>{ if(e.target===backdrop) closeSurvey(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeSurvey(); });
+
+document.getElementById("stars").addEventListener("click", e=>{
+  const star = e.target.closest(".star");
+  if(!star) return;
+  rating = +star.dataset.v;
+  document.querySelectorAll(".star").forEach(st=>{
+    const lit = +st.dataset.v <= rating;
+    st.classList.toggle("lit", lit);
+    st.setAttribute("aria-checked", +st.dataset.v === rating);
+  });
+});
+
+document.getElementById("surveySend").addEventListener("click", ()=>{
+  const name = document.getElementById("idName").value.trim() || "New Blazer";
+  const date = document.getElementById("idDate").value || "not set";
+  const oa = document.getElementById("oaName").value.trim() || "not given";
+  const fb = document.getElementById("oaFeedback").value.trim() || "no comments";
+  const starsTxt = rating ? "★".repeat(rating) + "☆".repeat(5-rating) + ` (${rating}/5)` : "not rated";
+  let body = `Post-orientation checklist — completed!\n\nName: ${name}\nOrientation date: ${date}\n\n` +
+             `ORIENTATION FEEDBACK\n  Assistant: ${oa}\n  Rating: ${starsTxt}\n  Comments: ${fb}\n\n`;
+  CATEGORIES.forEach(cat=>{
+    body += cat.name.toUpperCase() + "\n";
+    TASKS.filter(t=>t.cat===cat.id).forEach(t=> body += "  [x] " + t.title + "\n");
+    body += "\n";
+  });
+  body += "Sent from the Blazer Welcome companion (concept demo).";
+  console.log(body); /* demo: in production this would POST to a form endpoint */
+  document.getElementById("surveyForm").style.display = "none";
+  document.getElementById("surveyThanks").style.display = "block";
+  log(`checklist submitted — great work, ${name}! 🎉`,"ok");
+});
+
+function render(){
+  catsEl.innerHTML = "";
+  CATEGORIES.forEach(cat=>{
+    const tasks = TASKS.filter(t=>t.cat===cat.id);
+    const done = tasks.filter(t=>state[t.id]).length;
+    const box = document.createElement("div");
+    box.className = "cat";
+    box.innerHTML = `<div class="cat-head"><h3>${cat.name}</h3><span class="cat-count">${done} / ${tasks.length}</span></div>`;
+    tasks.forEach(t=>{
+      const depsMet = t.deps.every(d=>state[d]);
+      const item = document.createElement("div");
+      item.className = "item" + (state[t.id] ? " done" : "");
+      item.id = "item-" + t.id;
+      item.innerHTML = `
+        <div class="item-row">
+          <button class="chk" role="checkbox" aria-checked="${state[t.id]}" aria-label="${t.title}" data-id="${t.id}">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7.5 5.5 11 12 3.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="item-body">
+            <div class="item-title">${t.title}</div>
+            <div class="item-meta">
+              ${t.deps.map(d=>`<span class="dep-tag ${state[d]?"met":""}">${state[d]?"✓":"needs:"} ${titleOf(d).split("(")[0].trim()}</span>`).join("")}
+              ${t.bldg?`<button class="map-btn" data-bldg="${t.bldg}">◈ Map it</button>`:""}
+            </div>
+            <div class="crosscheck" id="cc-${t.id}"></div>
+          </div>
+        </div>`;
+      box.appendChild(item);
+    });
+    catsEl.appendChild(box);
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = Object.values(state).filter(Boolean).length;
+  const pct = Math.round(done/TASKS.length*100);
+  const C = 194.8;
+  document.getElementById("ringFill").style.strokeDashoffset = C - C*pct/100;
+  document.getElementById("ringPct").textContent = pct + "%";
+  document.getElementById("doneBadge").classList.toggle("show", pct===100);
+  updateCard(done);
+  if(pct===100) log("card unlocked — enjoy your time at UAB! 🎓","ok");
+}
+
+catsEl.addEventListener("click", e=>{
+  const chk = e.target.closest(".chk");
+  const mapBtn = e.target.closest(".map-btn");
+  if(mapBtn){ focusBuilding(mapBtn.dataset.bldg); return; }
+  if(!chk) return;
+  const id = chk.dataset.id;
+  const task = TASKS.find(t=>t.id===id);
+
+  if(state[id]){ // uncheck — cascade-check dependents
+    const dependents = TASKS.filter(t=>t.deps.includes(id) && state[t.id]);
+    state[id] = false;
+    if(dependents.length){
+      dependents.forEach(d=>state[d.id]=false);
+      log(`"${task.title}" unchecked — also reset ${dependents.length} dependent task(s)`,"warn");
+    } else {
+      log(`"${task.title}" unchecked`);
+    }
+    render(); return;
+  }
+
+  const unmet = task.deps.filter(d=>!state[d]);
+  if(unmet.length){ // CROSS-CHECK BLOCK
+    const cc = document.getElementById("cc-"+id);
+    cc.innerHTML = `Cross-check: this needs <strong>${titleOf(unmet[0])}</strong> first. ` +
+      `<button data-jump="${unmet[0]}">Take me there</button>`;
+    cc.classList.remove("show"); void cc.offsetWidth; cc.classList.add("show");
+    log(`blocked "${task.title}" — prerequisite missing: ${titleOf(unmet[0])}`,"warn");
+    return;
+  }
+
+  state[id] = true;
+  log(`verified "${task.title}" ✓`,"ok");
+  render();
+});
+
+catsEl.addEventListener("click", e=>{
+  const jump = e.target.closest("[data-jump]");
+  if(!jump) return;
+  const target = document.getElementById("item-"+jump.dataset.jump);
+  target.scrollIntoView({behavior:"smooth",block:"center"});
+  target.classList.remove("flash"); void target.offsetWidth; target.classList.add("flash");
+});
+
+render();
+
+/* =========================================================
+   3D CAMPUS MAP — three.js r128, custom orbit controls
+   ========================================================= */
+const canvas = document.getElementById("map3d");
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xDCEBDD, 520, 950);
+const camera = new THREE.PerspectiveCamera(46, 2, 1, 2000);
+
+/* orbit state */
+const view = {theta: Math.PI*0.28, phi: Math.PI*0.34, radius: 410,
+              target:new THREE.Vector3(-10,0,-10)};
+const HOME = JSON.parse(JSON.stringify({t:view.theta,p:view.phi,r:view.radius}));
+let want = {theta:view.theta, phi:view.phi, radius:view.radius, target:view.target.clone()};
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xF4FBEF, 0x5E7A63, .95));
+const sun = new THREE.DirectionalLight(0xFFF3D6, .85);
+sun.position.set(180,260,120);
+scene.add(sun);
+
+/* ground */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(640,480),
+  new THREE.MeshLambertMaterial({color:0x8FBF96})
+);
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+/* real UAB street grid (simplified) */
+function street(x,z,w,d){
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w,d),
+    new THREE.MeshLambertMaterial({color:0xD9D4C4}));
+  m.rotation.x = -Math.PI/2;
+  m.position.set(x,0.15,z);
+  scene.add(m);
+}
+/* east-west avenues */
+street(0,-150,640,12);   // 6th Ave S
+street(0,-40,640,18);    // University Blvd (8th Ave S)
+street(0,70,640,14);     // 10th Ave S
+/* north-south streets */
+street(-218,-40,12,300); // 8th St S
+street(-90,-30,12,340);  // 13th St S
+street(-50,20,10,300);   // 14th St S
+street(30,-30,10,300);   // 16th St S
+street(110,-60,10,260);  // 18th St S
+street(190,-40,12,300);  // 20th St S
+
+/* street name labels */
+function streetLabel(text,x,z,rotY){
+  const c = document.createElement("canvas");
+  const m = c.getContext("2d");
+  m.font = "500 26px 'IBM Plex Mono', monospace";
+  const w = Math.ceil(m.measureText(text).width)+20;
+  c.width=w; c.height=40;
+  const g = c.getContext("2d");
+  g.font = "500 26px 'IBM Plex Mono', monospace";
+  g.fillStyle = "#5E6B5A"; g.textBaseline="middle";
+  g.fillText(text,10,20);
+  const tex = new THREE.CanvasTexture(c);
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w*0.34,13),
+    new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+  p.rotation.x = -Math.PI/2; p.rotation.z = rotY||0;
+  p.position.set(x,0.4,z);
+  scene.add(p);
+}
+streetLabel("UNIVERSITY BLVD", -170, -52);
+streetLabel("10TH AVE S", 120, 58);
+streetLabel("6TH AVE S", -20, -162);
+streetLabel("13TH ST S", -102, 95, Math.PI/2);
+streetLabel("16TH ST S", 18, -110, Math.PI/2);
+streetLabel("20TH ST S", 178, 100, Math.PI/2);
+streetLabel("8TH ST S", -230, 30, Math.PI/2);
+
+/* Campus Green lawn (walkable heart of campus) */
+const lawn = new THREE.Mesh(new THREE.PlaneGeometry(70,80),
+  new THREE.MeshLambertMaterial({color:0x79B583}));
+lawn.rotation.x = -Math.PI/2; lawn.position.set(-12,0.25,20);
+scene.add(lawn);
+
+/* trees */
+function tree(x,z,s=1){
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(1,1.3,6,6),
+    new THREE.MeshLambertMaterial({color:0x7A5A3A}));
+  trunk.position.y = 3;
+  const crown = new THREE.Mesh(new THREE.ConeGeometry(6,13,7),
+    new THREE.MeshLambertMaterial({color:0x2E6B40}));
+  crown.position.y = 12;
+  g.add(trunk,crown); g.scale.setScalar(s); g.position.set(x,0,z);
+  scene.add(g);
+}
+[[-150,40],[-150,-95,.85],[-40,42,.7],[10,45,.7],[-35,-2,.65],[8,-2,.65],
+ [70,95,.9],[130,40,.85],[-250,10,.9],[-250,-110,.85],[250,-130,.9],[250,45,.85],
+ [60,-115,.8],[-160,-190,.9],[150,110,.85],[-70,-190,.8]]
+  .forEach(t=>tree(...t));
+
+/* label sprites */
+function labelSprite(text){
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  ctx.font = "600 34px 'Public Sans', sans-serif";
+  const w = Math.ceil(ctx.measureText(text).width)+44;
+  c.width = w; c.height = 64;
+  const g = c.getContext("2d");
+  g.fillStyle = "rgba(14,43,32,.88)";
+  const r=16;
+  g.beginPath();
+  g.moveTo(r,0); g.arcTo(w,0,w,64,r); g.arcTo(w,64,0,64,r);
+  g.arcTo(0,64,0,0,r); g.arcTo(0,0,w,0,r); g.fill();
+  g.font = "600 34px 'Public Sans', sans-serif";
+  g.fillStyle = "#FAF8F1"; g.textBaseline="middle";
+  g.fillText(text,22,34);
+  const tex = new THREE.CanvasTexture(c);
+  const spr = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthTest:false}));
+  spr.scale.set(w*0.16, 10.5, 1);
+  return spr;
+}
+
+/* buildings */
+const buildingMeshes = [];
+BUILDINGS.forEach(b=>{
+  const mat = new THREE.MeshLambertMaterial({color:b.color});
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(b.w,b.h,b.d), mat);
+  mesh.position.set(b.x, b.h/2, b.z);
+  mesh.userData = b;
+  scene.add(mesh);
+  if(b.h > 6){
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(b.w*0.55,3,b.d*0.55),
+      new THREE.MeshLambertMaterial({color:0xC9A227}));
+    roof.position.set(b.x, b.h+1.5, b.z);
+    scene.add(roof);
+  }
+  const lbl = labelSprite(b.name);
+  lbl.position.set(b.x, b.h+14, b.z);
+  scene.add(lbl);
+  buildingMeshes.push(mesh);
+});
+
+/* selection */
+let selected = null;
+const infoEl = document.getElementById("bldgInfo");
+function selectBuilding(mesh){
+  if(selected) selected.material.emissive.setHex(0x000000);
+  selected = mesh;
+  if(mesh){
+    mesh.material.emissive.setHex(0x8a6a00);
+    const b = mesh.userData;
+    const tasks = TASKS.filter(t=>t.bldg===b.id);
+    infoEl.innerHTML = `<div class="name">${b.name}</div>
+      <div class="desc">${b.desc}</div>` +
+      (tasks.length?`<div class="tasks">On your list here: ${tasks.map(t=>t.title.split("(")[0].trim()).join(" · ")}</div>`:"");
+  } else {
+    infoEl.innerHTML = `<p class="empty">No building selected yet — click any building, or press "Map it" on a task.</p>`;
+  }
+}
+function focusBuilding(id){
+  const mesh = buildingMeshes.find(m=>m.userData.id===id);
+  if(!mesh) return;
+  selectBuilding(mesh);
+  const b = mesh.userData;
+  want.target = new THREE.Vector3(b.x, b.h/2, b.z);
+  want.radius = 150;
+  document.querySelector(".map-col").scrollIntoView({behavior:"smooth",block:"nearest"});
+  log(`map focused on ${b.name}`);
+}
+
+/* pointer: orbit + click */
+let dragging=false, moved=0, px=0, py=0, pinchD=0;
+canvas.addEventListener("pointerdown", e=>{
+  dragging=true; moved=0; px=e.clientX; py=e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e=>{
+  if(!dragging) return;
+  const dx=e.clientX-px, dy=e.clientY-py;
+  moved += Math.abs(dx)+Math.abs(dy);
+  px=e.clientX; py=e.clientY;
+  want.theta -= dx*0.0055;
+  want.phi = Math.min(Math.max(want.phi - dy*0.0045, 0.18), 1.35);
+});
+canvas.addEventListener("pointerup", e=>{
+  dragging=false;
+  if(moved<6){ // click
+    const rect = canvas.getBoundingClientRect();
+    const nd = new THREE.Vector2(
+      ((e.clientX-rect.left)/rect.width)*2-1,
+      -((e.clientY-rect.top)/rect.height)*2+1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(nd, camera);
+    const hit = ray.intersectObjects(buildingMeshes)[0];
+    selectBuilding(hit ? hit.object : null);
+  }
+});
+canvas.addEventListener("wheel", e=>{
+  e.preventDefault();
+  want.radius = Math.min(Math.max(want.radius + e.deltaY*0.5, 90), 700);
+},{passive:false});
+canvas.addEventListener("touchmove", e=>{
+  if(e.touches.length===2){
+    const d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+                         e.touches[0].clientY-e.touches[1].clientY);
+    if(pinchD) want.radius = Math.min(Math.max(want.radius+(pinchD-d)*1.4,90),700);
+    pinchD = d;
+  }
+},{passive:true});
+canvas.addEventListener("touchend", ()=>pinchD=0);
+
+document.getElementById("zoomIn").onclick = ()=> want.radius = Math.max(want.radius-55,90);
+document.getElementById("zoomOut").onclick = ()=> want.radius = Math.min(want.radius+55,700);
+document.getElementById("resetView").onclick = ()=>{
+  want = {theta:HOME.t, phi:HOME.p, radius:HOME.r, target:new THREE.Vector3(-10,0,-10)};
+  selectBuilding(null);
+};
+
+/* resize + render loop */
+function resize(){
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if(canvas.width!==w*renderer.getPixelRatio()){
+    renderer.setSize(w,h,false);
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+  }
+}
+function frame(){
+  requestAnimationFrame(frame);
+  resize();
+  view.theta += (want.theta-view.theta)*0.12;
+  view.phi   += (want.phi-view.phi)*0.12;
+  view.radius+= (want.radius-view.radius)*0.12;
+  view.target.lerp(want.target,0.12);
+  camera.position.set(
+    view.target.x + view.radius*Math.sin(view.phi)*Math.sin(view.theta),
+    view.target.y + view.radius*Math.cos(view.phi),
+    view.target.z + view.radius*Math.sin(view.phi)*Math.cos(view.theta)
+  );
+  camera.lookAt(view.target);
+  renderer.render(scene,camera);
+}
+frame();
+</script>
+</body>
+</html>
